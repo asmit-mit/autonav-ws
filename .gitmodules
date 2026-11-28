@@ -3,24 +3,24 @@
 	url = https://github.com/ouster-lidar/ouster-ros.git
 [submodule "src/direct_lidar_odometry"]
 	path = src/direct_lidar_odometry
-	url = git@github.com:asmit-mit/direct_lidar_odometry.git
+	url = https://github.com/asmit-mit/direct_lidar_odometry.git
 [submodule "src/nova_localization"]
   path = src/nova_localization
-  url = git@github.com:Karthikeya819/nova_localization.git
+  url = https://github.com/Karthikeya819/nova_localization.git
   branch = test1
 [submodule "src/robot_description"]
 	path = src/robot_description
-	url = git@github.com:orca-12386/robot_description.git
+	url = https://github.com/orca-12386/robot_description.git
 [submodule "src/IGVC_sim"]
 	path = src/IGVC_sim
-	url = git@github.com:orca-12386/IGVC_sim.git
+	url = https://github.com/orca-12386/IGVC_sim.git
 [submodule "src/zed-ros-wrapper"]
 	path = src/zed-ros-wrapper
-	url = git@github.com:asmit-mit/zed-ros-wrapper.git
+	url = https://github.com/asmit-mit/zed-ros-wrapper.git
 [submodule "src/teleop_controller"]
 	path = src/teleop_controller
-	url = git@github.com:Karthikeya819/teleop_controller.git
+	url = https://github.com/Karthikeya819/teleop_controller.git
 	branch = python3
 [submodule "src/wit_ros_imu"]
 	path = src/wit_ros_imu
-	url = git@github.com:orca-12386/wit_ros_imu.git
+	url = https://github.com/orca-12386/wit_ros_imu.git
