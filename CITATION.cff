@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using this metadata."
+type: software
+title: "Autonav: Sparse Bayesian Occupancy Grid Mapping for Mobile Robot Navigation"
+authors:
+  - family-names: Paul
+    given-names: Asmit
+  - family-names: Kumar
+    given-names: Om
+  - family-names: Nayak
+    given-names: Ashalatha
+repository-code: "https://github.com/W-OK-E/autonav-ws"
+url: "https://github.com/W-OK-E/autonav-ws/tree/ros2"
+abstract: >-
+  Project MANAS autonomous navigation code for the STEVE robot, including a
+  scoped ROS 2 Jazzy port of the sparse occupancy mapper and IGVC simulation.

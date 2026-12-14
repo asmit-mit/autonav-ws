@@ -35,6 +35,15 @@ int main() {
   assert(averaged.cells()[1 * 10 + 1] == -1);
   assert(!averaged.update({0, 0, 0}, {}));
 
+  c.enable_relocation = false;
+  Grid fixed(c);
+  fixed.set_robot(0, 0);
+  fixed.set_robot(20, 0);
+  const double initial_origin = fixed.origin_x();
+  assert(!fixed.update({20, 0, 0}, {255}));
+  fixed.relocate();
+  assert(fixed.origin_x() == initial_origin);
+
   bool rejected = false;
   try { c.resolution = 0; Grid invalid(c); }
   catch (const std::invalid_argument&) { rejected = true; }

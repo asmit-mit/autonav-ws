@@ -1,12 +1,16 @@
 lane_filter_node:
   ros__parameters:
-    higher_h: 180
-    higher_s: 50
+    higher_h: 179
+    higher_s: 70
     higher_v: 255
     lower_h: 0
     lower_s: 0
     lower_v: 200
     target_v: 140
+    morph_kernel: 3
+    dilate_iterations: 1
+    min_component_area: 4
+    report_every_n_frames: 30
 mapper_node:
   ros__parameters:
     use_sim_time: true
@@ -21,6 +25,7 @@ mapper_node:
     height: 2500
     preserve_meters: 10.0
     range_meters: 8.0
-    max_z: 0.1
+    max_z: 1.5
     average_per_cell: false
+    enable_relocation: true
     cloud_frame: odom

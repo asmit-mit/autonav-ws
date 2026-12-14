@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 WS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 : "${ROS_DISTRO:=jazzy}"
 source "/opt/ros/${ROS_DISTRO}/setup.bash"

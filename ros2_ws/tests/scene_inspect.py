@@ -55,6 +55,7 @@ class SceneInspect(Node):
         for key, topic, kind in (
             ('image', '/zed2i/zed_node/rgb/image_rect_color', Image),
             ('mask', '/lane_filter/mask', Image),
+            ('fused_mask', '/evaluation/mask', Image),
             ('camera_cloud', '/zed2i/zed_node/point_cloud/cloud_registered', PointCloud2),
             ('odom_cloud', '/nav/point_cloud', PointCloud2),
         ):
@@ -68,25 +69,30 @@ def main():
     node = SceneInspect()
     deadline = time.monotonic() + float(os.environ.get('IGVC_SCENE_TIMEOUT', '60'))
     try:
-        while len(node.messages) < 4 and time.monotonic() < deadline:
+        while len(node.messages) < 5 and time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=0.5)
-        if len(node.messages) < 4:
-            print(f'Missing scene topics: {sorted(set(("image", "mask", "camera_cloud", "odom_cloud")) - node.messages.keys())}',
+        if len(node.messages) < 5:
+            print(f'Missing scene topics: {sorted(set(("image", "mask", "fused_mask", "camera_cloud", "odom_cloud")) - node.messages.keys())}',
                   file=sys.stderr)
             return 1
         image = node.bridge.imgmsg_to_cv2(node.messages['image'], desired_encoding='bgr8')
         mask = node.bridge.imgmsg_to_cv2(node.messages['mask'], desired_encoding='mono8')
+        fused_mask = node.bridge.imgmsg_to_cv2(node.messages['fused_mask'], desired_encoding='mono8')
         output = Path(os.environ.get('IGVC_SCENE_OUTPUT', 'ros2_ws/generated'))
         output.mkdir(parents=True, exist_ok=True)
         if not cv2.imwrite(str(output / 'scene_camera.png'), image):
             raise RuntimeError('Could not save scene_camera.png')
         if not cv2.imwrite(str(output / 'scene_mask.png'), mask):
             raise RuntimeError('Could not save scene_mask.png')
+        if not cv2.imwrite(str(output / 'scene_fused_mask.png'), fused_mask):
+            raise RuntimeError('Could not save scene_fused_mask.png')
         report = {
             'camera_image': str(output / 'scene_camera.png'),
             'lane_mask': str(output / 'scene_mask.png'),
+            'fused_mask': str(output / 'scene_fused_mask.png'),
             'image_brightness_stddev': round(float(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).std()), 2),
             'mask_white_fraction': round(float(np.count_nonzero(mask) / mask.size), 4),
+            'fused_mask_white_fraction': round(float(np.count_nonzero(fused_mask) / fused_mask.size), 4),
             'camera_cloud': cloud_summary(node.messages['camera_cloud']),
             'odom_cloud': cloud_summary(node.messages['odom_cloud']),
         }

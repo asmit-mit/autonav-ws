@@ -1,0 +1,11 @@
+name: ROS 2 static checks
+on:
+  push:
+  pull_request:
+jobs:
+  grid-core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check ROS-independent code and package assets
+        run: bash ros2_ws/scripts/test_static.sh

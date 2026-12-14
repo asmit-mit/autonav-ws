@@ -23,6 +23,7 @@ struct Config {
   double range_meters = 8.0;
   double max_z = 0.1;
   bool average_per_cell = false;  // false reproduces the ROS 1 implementation.
+  bool enable_relocation = true;
 };
 
 inline double log_odds(double p) { return std::log(p / (1.0 - p)); }
@@ -96,7 +97,7 @@ class Grid {
   }
 
   void relocate() {
-    if (!has_robot_) return;
+    if (!has_robot_ || !config_.enable_relocation) return;
     const auto old_cells = cells_;
     const auto old_odds = odds_;
     const double old_x = origin_x_, old_y = origin_y_;

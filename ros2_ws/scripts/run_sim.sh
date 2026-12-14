@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+#set -euo pipefail
 WS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 : "${ROS_DISTRO:=jazzy}"
 source "/opt/ros/${ROS_DISTRO}/setup.bash"
@@ -18,10 +18,13 @@ if ! python3 -c 'import cv2, numpy, cv_bridge, rclpy' 2>/dev/null; then
 fi
 export LIBGL_ALWAYS_SOFTWARE="${IGVC_SOFTWARE_RENDERING:-1}"
 echo "Gazebo software rendering: ${LIBGL_ALWAYS_SOFTWARE}"
-GENERATED_ROOT="${WS_ROOT}/ros2_ws/generated"
+GENERATED_ROOT="${IGVC_GENERATED_ROOT:-${WS_ROOT}/ros2_ws/generated}"
+GENERATED_ROOT="$(realpath -m "${GENERATED_ROOT}")"
 PREPARE=(python3 "${WS_ROOT}/ros2_ws/src/igvc_sim_jazzy/scripts/prepare_assets.py"
   --repo-root "${WS_ROOT}" --output "${GENERATED_ROOT}"
-  --render-engine "${IGVC_RENDER_ENGINE:-ogre}")
+  --render-engine "${IGVC_RENDER_ENGINE:-ogre}"
+  --camera-width "${IGVC_CAMERA_WIDTH:-640}"
+  --camera-height "${IGVC_CAMERA_HEIGHT:-360}")
 if [[ "${IGVC_POTHOLES:-0}" == "1" ]]; then PREPARE+=(--potholes); fi
 if [[ "${IGVC_MINIMAL:-0}" == "1" ]]; then PREPARE+=(--minimal); fi
 "${PREPARE[@]}"
@@ -81,7 +84,15 @@ if [[ "${WORLD_READY}" != "1" ]]; then
   exit 1
 fi
 echo 'Gazebo world is ready; launching ROS bridge, robot, and mapper.'
-ros2 launch igvc_sim_jazzy sim.launch.py generated_root:="${GENERATED_ROOT}" &
+MAPPING_MODE="${IGVC_MAPPING_MODE:-proposed}"
+if [[ "${MAPPING_MODE}" != "none" && "${MAPPING_MODE}" != "proposed" && "${MAPPING_MODE}" != "observations" ]]; then
+  echo 'IGVC_MAPPING_MODE must be none, proposed, or observations' >&2
+  exit 2
+fi
+ros2 launch igvc_sim_jazzy sim.launch.py generated_root:="${GENERATED_ROOT}" mapping_mode:="${MAPPING_MODE}" \
+  enable_mask_filter:="${IGVC_ENABLE_MASK_FILTER:-true}" \
+  average_per_cell:="${IGVC_AVERAGE_PER_CELL:-false}" \
+  enable_relocation:="${IGVC_ENABLE_RELOCATION:-true}" &
 ROS_LAUNCH_PID=$!
 while kill -0 "${ROS_LAUNCH_PID}" 2>/dev/null; do
   if ! kill -0 "${GZ_SERVER_PID}" 2>/dev/null; then

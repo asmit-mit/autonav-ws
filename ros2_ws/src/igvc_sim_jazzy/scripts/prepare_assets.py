@@ -14,7 +14,7 @@ def add_text(parent, name, value):
     return element
 
 
-def make_robot(source, output):
+def make_robot(source, output, camera_width=640, camera_height=360):
     root = ET.parse(source / 'robot_description/urdf/assembly.urdf').getroot()
     meshes = (source / 'robot_description/meshes').resolve()
     for mesh in root.findall('.//mesh'):
@@ -79,6 +79,14 @@ def make_robot(source, output):
                         ('odom_publish_frequency', '30')]:
         add_text(plugin, name, value)
 
+    body_gazebo = ET.SubElement(root, 'gazebo', reference='base_link')
+    body_contact = ET.SubElement(body_gazebo, 'sensor', name='body_contact', type='contact')
+    contact = ET.SubElement(body_contact, 'contact')
+    add_text(contact, 'collision', 'base_link_collision')
+    add_text(contact, 'topic', '/evaluation/robot_contacts')
+    add_text(body_contact, 'always_on', '1')
+    add_text(body_contact, 'update_rate', '30')
+
     camera_gazebo = ET.SubElement(root, 'gazebo', reference='camera_link')
     sensor = ET.SubElement(camera_gazebo, 'sensor', name='rgbd_camera',
                            type='rgbd_camera')
@@ -89,8 +97,8 @@ def make_robot(source, output):
     camera = ET.SubElement(sensor, 'camera')
     add_text(camera, 'horizontal_fov', '1.9')
     image = ET.SubElement(camera, 'image')
-    add_text(image, 'width', '640')
-    add_text(image, 'height', '360')
+    add_text(image, 'width', str(camera_width))
+    add_text(image, 'height', str(camera_height))
     clip = ET.SubElement(camera, 'clip')
     add_text(clip, 'near', '0.5')
     add_text(clip, 'far', '20')
@@ -136,9 +144,11 @@ def make_world(source, output, potholes, minimal=False, render_engine='ogre'):
             world.insert(0, gravity)
     for index, filename, name in [
         (0, 'gz-sim-physics-system', 'gz::sim::systems::Physics'),
+        # Contact must observe models created by UserCommands in the same tick.
         (1, 'gz-sim-user-commands-system', 'gz::sim::systems::UserCommands'),
-        (2, 'gz-sim-scene-broadcaster-system', 'gz::sim::systems::SceneBroadcaster'),
-        (3, 'gz-sim-sensors-system', 'gz::sim::systems::Sensors'),
+        (2, 'gz-sim-contact-system', 'gz::sim::systems::Contact'),
+        (3, 'gz-sim-scene-broadcaster-system', 'gz::sim::systems::SceneBroadcaster'),
+        (4, 'gz-sim-sensors-system', 'gz::sim::systems::Sensors'),
     ]:
         plugin = ET.Element('plugin', filename=filename, name=name)
         if name.endswith('Sensors'):
@@ -337,6 +347,8 @@ def main():
                         help='Load only the course ground, to isolate startup problems')
     parser.add_argument('--render-engine', choices=('ogre', 'ogre2'), default='ogre',
                         help='Gazebo sensor renderer (default: ogre for GPU compatibility)')
+    parser.add_argument('--camera-width', type=int, default=640)
+    parser.add_argument('--camera-height', type=int, default=360)
     args = parser.parse_args()
     source = args.repo_root.resolve() / 'src'
     if not (source / 'IGVC_sim/worlds/igvc_course_map.world').exists():
@@ -346,7 +358,9 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     make_models(source, output)
-    make_robot(source, output)
+    if args.camera_width < 1 or args.camera_height < 1:
+        parser.error('camera dimensions must be positive')
+    make_robot(source, output, args.camera_width, args.camera_height)
     make_world(source, output, args.potholes, args.minimal, args.render_engine)
     print(f'Prepared Gazebo Harmonic assets in {output}')
 

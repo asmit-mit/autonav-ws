@@ -48,6 +48,7 @@ class MapperNode : public rclcpp::Node {
     c.range_meters = declare_parameter("range_meters", c.range_meters);
     c.max_z = declare_parameter("max_z", c.max_z);
     c.average_per_cell = declare_parameter("average_per_cell", c.average_per_cell);
+    c.enable_relocation = declare_parameter("enable_relocation", c.enable_relocation);
     cloud_frame_ = declare_parameter<std::string>("cloud_frame", "odom");
     return c;
   }

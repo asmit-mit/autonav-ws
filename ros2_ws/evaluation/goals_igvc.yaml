@@ -1,0 +1,10 @@
+# Candidate route recovered verbatim from src/goal_calculator/scripts/fake_gps_publisher.py.
+# Validate once in the pilot, then freeze this list and its SHA-256.
+frame_id: odom
+source: legacy_fake_gps_publisher
+goals:
+  - {id: g01, x: 11.722544846516783, y: 20.963197274850558, yaw_rad: 1.0}
+  - {id: g02, x: 6.1009241092590925, y: 10.276119492082477, yaw_rad: 2.0}
+  - {id: g03, x: -6.080009506543892, y: 10.12216460955621, yaw_rad: 3.0}
+  - {id: g04, x: -12.753273858654046, y: 21.868191619181516, yaw_rad: 4.0}
+  - {id: g05, x: 0.0, y: 0.0, yaw_rad: 5.0}
